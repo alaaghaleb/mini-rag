@@ -60,6 +60,11 @@ Set your environment variables in the `.env` file. Like `OPENAI_API_KEY` value.
 ## Run Docker Compose Services
 
 ```bash
+$ cd docker
+$ cp .env.example  .env
+```
+
+```bash
 $ sudo docker compose up -d
 ```
 
