@@ -1,2 +1,3 @@
-from .DataControllers import DataControllers
-from .ProjectControllers import ProjectControllers
+from .DataController import DataController
+from .ProjectController import ProjectController
+from .ProcessController import ProcessController
