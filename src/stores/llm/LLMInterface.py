@@ -11,12 +11,12 @@ class LLMIntreface(ABC):
         pass
 
     @abstractclassmethod
-    def generate_text(self, prompt: str, max_output_tokens: int,
+    def generate_text(self, prompt: str, chat_history: list=[], max_output_tokens: int=None,
                             temperature: float = None):
             pass
 
     @abstractclassmethod
-    def embed_text(self, text: str, document_type: str):
+    def embed_text(self, text: str, document_type: str=None):
         pass
 
     @ abstractclassmethod
