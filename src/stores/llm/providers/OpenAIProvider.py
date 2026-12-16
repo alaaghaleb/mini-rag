@@ -1,6 +1,5 @@
-from abc import abstractclassmethod
-
 from ..LLMInterface import LLMIntreface
+from ..LLMEnums import OpenAIEnums
 from openai import OpenAI
 import logging
 
@@ -37,7 +36,10 @@ class OpenAIProvider(LLMIntreface):
          self.embedding_model_id = model_id
          self.embedding_size = embedding_size
 
-    def generate_text(self, prompt: str, max_output_tokens: int=None,
+    def process_text(self, text: str):
+         return text[:self.default_input_max_characters].strip()
+
+    def generate_text(self, prompt: str, chat_history: list=[], max_output_tokens: int=None,
                                      temperature: float = None):
         if not self.client:
             self.logger.error("OpenAI client was not set")
@@ -50,7 +52,26 @@ class OpenAIProvider(LLMIntreface):
         max_output_tokens = max_output_tokens if max_output_tokens else self.default_generation_max_output_tokens
         temperature = temperature if temperature else self.default_generation_temperature
 
-    def embed_text(self, text: str, document_type: str):
+        chat_history.append(
+             self.construct_prompt(prompt=prompt, role=OpenAIEnums.USER.value)
+        )
+
+        response = self.client.chat.completions.create(
+             model = self.generation_model_id,
+             messages = chat_history,
+             max_tokens = max_output_tokens,
+             temperature = temperature,
+        )
+
+        if not response or not response.choices or len(response.choices) == 0 or  not response.choices[0].message:
+             self.logger.error("Error while generation text with OpenAI")
+             return None
+
+        return response.choices[0].message["content"]
+
+            
+
+    def embed_text(self, text: str, document_type: str=None):
 
         if not self.client:
             self.logger.error("OpenAI client was not set")
@@ -70,4 +91,11 @@ class OpenAIProvider(LLMIntreface):
             return None
 
         return response.data[0].embedding
+    
+        
+    def construct_prompt(self, prompt: str, role: str):
+        return{
+             "role": role,
+             "content": self.process_text(prompt),
+        }
     
